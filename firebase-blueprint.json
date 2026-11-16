@@ -1,0 +1,385 @@
+{
+  "entities": {
+    "Usuario": {
+      "title": "Usuario",
+      "description": "Registro de autenticación y rol inmutable del usuario.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identificador único de Firebase Authentication."
+        },
+        "rol": {
+          "type": "string",
+          "enum": ["estudiante", "empresa"],
+          "description": "Rol funcional del usuario en la plataforma."
+        },
+        "correo": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Correo electrónico de acceso."
+        },
+        "creado_en": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de creación asignada por el servidor."
+        }
+      },
+      "required": ["uid", "rol", "correo", "creado_en"]
+    },
+    "Estudiante": {
+      "title": "Estudiante",
+      "description": "Perfil académico del estudiante de la Fundación Universitaria Católica del Norte.",
+      "type": "object",
+      "properties": {
+        "id_estudiante": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid_usuario": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "correo": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "programa": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "semestre": {
+          "type": "integer",
+          "description": "Semestre académico actual (1 a 12)."
+        }
+      },
+      "required": ["id_estudiante", "uid_usuario", "nombre", "correo", "programa", "semestre"]
+    },
+    "Empresa": {
+      "title": "Empresa",
+      "description": "Perfil institucional de la empresa aliada para prácticas profesionales.",
+      "type": "object",
+      "properties": {
+        "id_empresa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid_usuario": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nombre": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "nit": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "pattern": "^[0-9.\\-]+$"
+        },
+        "correo_contacto": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "telefono": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 25
+        }
+      },
+      "required": ["id_empresa", "uid_usuario", "nombre", "nit", "correo_contacto", "telefono"]
+    },
+    "Vacante": {
+      "title": "Vacante",
+      "description": "Oferta de práctica profesional publicada por una empresa.",
+      "type": "object",
+      "properties": {
+        "id_vacante": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id_empresa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nombre_empresa": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "descripcion": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "requisitos": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "ubicacion": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "modalidad": {
+          "type": "string",
+          "enum": ["Presencial", "Remoto", "Híbrido"]
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["Abierta", "Cerrada"]
+        },
+        "fecha_publicacion": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id_vacante",
+        "id_empresa",
+        "nombre_empresa",
+        "titulo",
+        "descripcion",
+        "requisitos",
+        "ubicacion",
+        "modalidad",
+        "estado",
+        "fecha_publicacion"
+      ]
+    },
+    "Postulacion": {
+      "title": "Postulacion",
+      "description": "Postulación de un estudiante a una vacante de práctica profesional.",
+      "type": "object",
+      "properties": {
+        "id_postulacion": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 260,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id_estudiante": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id_vacante": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id_empresa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nombre_estudiante": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "programa_estudiante": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "semestre_estudiante": {
+          "type": "integer"
+        },
+        "correo_estudiante": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "titulo_vacante": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "nombre_empresa": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "ubicacion_vacante": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "modalidad_vacante": {
+          "type": "string",
+          "enum": ["Presencial", "Remoto", "Híbrido"]
+        },
+        "fecha_postulacion": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "estado": {
+          "type": "string",
+          "enum": ["Pendiente", "En revisión", "Aprobada", "Rechazada"]
+        }
+      },
+      "required": [
+        "id_postulacion",
+        "id_estudiante",
+        "id_vacante",
+        "id_empresa",
+        "nombre_estudiante",
+        "programa_estudiante",
+        "semestre_estudiante",
+        "correo_estudiante",
+        "titulo_vacante",
+        "nombre_empresa",
+        "ubicacion_vacante",
+        "modalidad_vacante",
+        "fecha_postulacion",
+        "estado"
+      ]
+    },
+    "InformePractica": {
+      "title": "InformePractica",
+      "description": "Informe de seguimiento de práctica registrado por una empresa sobre una postulación.",
+      "type": "object",
+      "properties": {
+        "id_informe": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id_postulacion": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 260,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id_empresa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id_estudiante": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nombre_estudiante": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "titulo_vacante": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "fecha_informe": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "fecha_registro": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "descripcion": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 3000
+        },
+        "observaciones": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "creado_por": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": [
+        "id_informe",
+        "id_postulacion",
+        "id_empresa",
+        "id_estudiante",
+        "nombre_estudiante",
+        "titulo_vacante",
+        "fecha_informe",
+        "fecha_registro",
+        "descripcion",
+        "observaciones",
+        "creado_por"
+      ]
+    }
+  },
+  "firestore": {
+    "/usuarios/{userId}": {
+      "schema": { "$ref": "#/entities/Usuario" },
+      "description": "Documento raíz de rol e identidad de usuario."
+    },
+    "/estudiantes/{estudianteId}": {
+      "schema": { "$ref": "#/entities/Estudiante" },
+      "description": "Perfil privado de estudiante."
+    },
+    "/empresas/{empresaId}": {
+      "schema": { "$ref": "#/entities/Empresa" },
+      "description": "Perfil privado de empresa."
+    },
+    "/vacantes/{vacanteId}": {
+      "schema": { "$ref": "#/entities/Vacante" },
+      "description": "Vacantes de práctica publicadas por empresas."
+    },
+    "/postulaciones/{postulacionId}": {
+      "schema": { "$ref": "#/entities/Postulacion" },
+      "description": "Postulaciones únicas por combinación vacante-estudiante."
+    },
+    "/informes_practica/{informeId}": {
+      "schema": { "$ref": "#/entities/InformePractica" },
+      "description": "Informes de seguimiento de prácticas profesionales."
+    }
+  }
+}

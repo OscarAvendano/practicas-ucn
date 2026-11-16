@@ -1,0 +1,6 @@
+{
+  "name": "Prácticas UCN",
+  "description": "Aplicación web para la gestión básica de prácticas profesionales de la Fundación Universitaria Católica del Norte.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

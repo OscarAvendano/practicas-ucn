@@ -1,0 +1,112 @@
+mutation SeedDatabase @transaction @auth(level: USER) {
+  company_insertMany(
+    data: [
+      {
+        id: "d9e8f7a6-b5c4-4d3e-a2f1-098765432101",
+        name: "Tech Solutions",
+        nit: "900123456-1",
+        contactEmail: "contact@techsol.com"
+      },
+      {
+        id: "d9e8f7a6-b5c4-4d3e-a2f1-098765432102",
+        name: "Innovate Corp",
+        nit: "900654321-2",
+        contactEmail: "jobs@innovate.com"
+      },
+      {
+        id: "d9e8f7a6-b5c4-4d3e-a2f1-098765432103",
+        name: "Green Energy Co",
+        nit: "800111222-3",
+        contactEmail: "info@greenenergy.com"
+      }
+    ]
+  )
+  student_insertMany(
+    data: [
+      {
+        id: "a1b2c3d4-e5f6-4a5b-8c9d-012345678901",
+        fullName: "Juan Perez",
+        studentCode: "2023001",
+        programName: "Systems Engineering",
+        email: "jperez@university.edu"
+      },
+      {
+        id: "a1b2c3d4-e5f6-4a5b-8c9d-012345678902",
+        fullName: "Maria Lopez",
+        studentCode: "2023002",
+        programName: "Industrial Engineering",
+        email: "mlopez@university.edu"
+      },
+      {
+        id: "a1b2c3d4-e5f6-4a5b-8c9d-012345678903",
+        fullName: "Carlos Ruiz",
+        studentCode: "2023003",
+        programName: "Civil Engineering",
+        email: "cruiz@university.edu"
+      }
+    ]
+  )
+  internshipOffer_insertMany(
+    data: [
+      {
+        id: "f1e2d3c4-b5a6-4078-9012-34567890abcd",
+        title: "Frontend Intern",
+        description: "Work with React and TypeScript.",
+        status: "Open",
+        companyId: "d9e8f7a6-b5c4-4d3e-a2f1-098765432101"
+      },
+      {
+        id: "f1e2d3c4-b5a6-4078-9012-34567890abce",
+        title: "Data Analyst Intern",
+        description: "Analyze large datasets.",
+        status: "Open",
+        companyId: "d9e8f7a6-b5c4-4d3e-a2f1-098765432102"
+      },
+      {
+        id: "f1e2d3c4-b5a6-4078-9012-34567890abcf",
+        title: "Sustainability Analyst",
+        description: "Focus on renewable energy metrics.",
+        status: "Closed",
+        companyId: "d9e8f7a6-b5c4-4d3e-a2f1-098765432103"
+      }
+    ]
+  )
+  application_insertMany(
+    data: [
+      {
+        id: "c1a2b3d4-e5f6-4789-a0b1-c2d3e4f5a6b7",
+        status: "Pending",
+        applicationDate: "2023-10-01T10:00:00Z",
+        studentId: "a1b2c3d4-e5f6-4a5b-8c9d-012345678901",
+        internshipOfferId: "f1e2d3c4-b5a6-4078-9012-34567890abcd"
+      },
+      {
+        id: "c1a2b3d4-e5f6-4789-a0b1-c2d3e4f5a6b8",
+        status: "Accepted",
+        applicationDate: "2023-10-05T14:30:00Z",
+        studentId: "a1b2c3d4-e5f6-4a5b-8c9d-012345678902",
+        internshipOfferId: "f1e2d3c4-b5a6-4078-9012-34567890abce"
+      }
+    ]
+  )
+  document_insertMany(
+    data: [
+      {
+        id: "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
+        title: "Transcript Q3",
+        fileUrl: "https://storage.googleapis.com/docs/transcript1.pdf",
+        uploadDate: "2023-09-20T09:00:00Z",
+        studentId: "a1b2c3d4-e5f6-4a5b-8c9d-012345678901",
+        internshipOfferId: "f1e2d3c4-b5a6-4078-9012-34567890abcd"
+      },
+      {
+        id: "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5f",
+        title: "Resume",
+        fileUrl: "https://storage.googleapis.com/docs/resume1.pdf",
+        uploadDate: "2023-09-21T11:00:00Z",
+        studentId: "a1b2c3d4-e5f6-4a5b-8c9d-012345678902",
+        internshipOfferId: "f1e2d3c4-b5a6-4078-9012-34567890abce"
+      }
+    ]
+  )
+}

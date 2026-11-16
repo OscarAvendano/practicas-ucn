@@ -1,0 +1,38 @@
+type Student @table {
+  fullName: String!
+  studentCode: String!
+  programName: String!
+  email: String!
+  phoneNumber: String
+  cvUrl: String
+}
+
+type Company @table {
+  name: String!
+  nit: String!
+  contactEmail: String!
+  website: String
+  address: String
+}
+
+type InternshipOffer @table {
+  title: String!
+  description: String!
+  status: String! # Ej: "Open" o "Closed"
+  company: Company!
+}
+
+type Application @table {
+  status: String! # Ej: "Pending", "Accepted", "Rejected"
+  applicationDate: Timestamp!
+  student: Student!
+  internshipOffer: InternshipOffer!
+}
+
+type Document @table {
+  title: String!
+  fileUrl: String!
+  uploadDate: Timestamp!
+  student: Student!
+  internshipOffer: InternshipOffer
+}

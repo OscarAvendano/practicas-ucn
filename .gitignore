@@ -1,0 +1,29 @@
+
+# Dependencias de Node.js
+node_modules/
+**/node_modules/
+
+# Archivos de Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+firebase-debug.*.log
+
+# Configuración y credenciales
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+service-account*.json
+*-firebase-adminsdk-*.json
+
+# Archivos de compilación
+dist/
+build/
+
+# Archivos del sistema y editores
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,80 @@
+# Students and Applications
+mutation CreateStudent($data: Student_Data!) @auth(level: USER) {
+  student_insert(data: $data)
+}
+
+query GetMyProfile @auth(level: USER) {
+  student(key: { id_expr: "auth.uid" }) {
+    fullName
+    email
+    applications_on_student {
+      status
+      internshipOffer { title }
+    }
+  }
+}
+
+mutation UpdateMyProfile($data: Student_Data!) @auth(level: USER) {
+  student_update(key: { id_expr: "auth.uid" }, data: $data)
+}
+
+mutation CreateApplication($data: Application_Data!) @auth(level: USER) {
+  application_insert(data: $data)
+}
+
+mutation DeleteApplication($id: UUID!) @auth(level: USER) {
+  application_delete(id: $id)
+}
+
+# Companies and Internship Offers
+query ListPublicCompanies @auth(level: PUBLIC, insecureReason: "Company information is publicly available to allow students to browse potential employers.") {
+  companies {
+    name
+    website
+    internshipOffers_on_company {
+      title
+      status
+    }
+  }
+}
+
+query GetInternshipOffer($id: UUID!) @auth(level: PUBLIC, insecureReason: "Internship offers are public recruitment listings.") {
+  internshipOffer(id: $id) {
+    title
+    description
+    company { name }
+  }
+}
+
+mutation CreateCompany($data: Company_Data!) @auth(level: USER) {
+  company_insert(data: $data)
+}
+
+mutation UpdateCompany($id: UUID!, $data: Company_Data!) @auth(level: USER) {
+  company_update(id: $id, data: $data)
+}
+
+mutation DeleteCompany($id: UUID!) @auth(level: USER) {
+  company_delete(id: $id)
+}
+
+mutation CreateInternshipOffer($data: InternshipOffer_Data!) @auth(level: USER) {
+  internshipOffer_insert(data: $data)
+}
+
+# Documents
+mutation UploadDocument($data: Document_Data!) @auth(level: USER) {
+  document_insert(data: $data)
+}
+
+query ListMyDocuments @auth(level: USER) {
+  documents(where: { studentId: { eq_expr: "auth.uid" } }) {
+    title
+    fileUrl
+    uploadDate
+  }
+}
+
+mutation DeleteDocument($id: UUID!) @auth(level: USER) {
+  document_delete(id: $id)
+}

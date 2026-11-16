@@ -1,0 +1,289 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCompositeId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 260 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+
+    function hasUserRecord() {
+      return exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    function isStudent() {
+      return isSignedIn() && hasUserRecord() && getUserRole() == 'estudiante';
+    }
+
+    function isCompany() {
+      return isSignedIn() && hasUserRecord() && getUserRole() == 'empresa';
+    }
+
+    function isValidUsuario(data) {
+      return data.keys().hasAll(['uid', 'rol', 'correo', 'creado_en'])
+        && data.keys().hasOnly(['uid', 'rol', 'correo', 'creado_en'])
+        && isValidId(data.uid)
+        && data.rol in ['estudiante', 'empresa']
+        && data.correo is string && data.correo.size() >= 5 && data.correo.size() <= 160
+        && data.creado_en == request.time;
+    }
+
+    function isValidEstudiante(data) {
+      return data.keys().hasAll(['id_estudiante', 'uid_usuario', 'nombre', 'correo', 'programa', 'semestre'])
+        && data.keys().hasOnly(['id_estudiante', 'uid_usuario', 'nombre', 'correo', 'programa', 'semestre'])
+        && isValidId(data.id_estudiante)
+        && isValidId(data.uid_usuario)
+        && data.nombre is string && data.nombre.size() >= 2 && data.nombre.size() <= 120
+        && data.correo is string && data.correo.size() >= 5 && data.correo.size() <= 160
+        && data.programa is string && data.programa.size() >= 2 && data.programa.size() <= 120
+        && data.semestre is int && data.semestre >= 1 && data.semestre <= 12;
+    }
+
+    function isValidEmpresa(data) {
+      return data.keys().hasAll(['id_empresa', 'uid_usuario', 'nombre', 'nit', 'correo_contacto', 'telefono'])
+        && data.keys().hasOnly(['id_empresa', 'uid_usuario', 'nombre', 'nit', 'correo_contacto', 'telefono'])
+        && isValidId(data.id_empresa)
+        && isValidId(data.uid_usuario)
+        && data.nombre is string && data.nombre.size() >= 2 && data.nombre.size() <= 150
+        && data.nit is string && data.nit.size() >= 5 && data.nit.size() <= 30 && data.nit.matches('^[0-9.\\-]+$')
+        && data.correo_contacto is string && data.correo_contacto.size() >= 5 && data.correo_contacto.size() <= 160
+        && data.telefono is string && data.telefono.size() >= 7 && data.telefono.size() <= 25;
+    }
+
+    function isValidVacante(data) {
+      return data.keys().hasAll([
+          'id_vacante', 'id_empresa', 'nombre_empresa', 'titulo',
+          'descripcion', 'requisitos', 'ubicacion', 'modalidad', 'estado', 'fecha_publicacion'
+        ])
+        && data.keys().hasOnly([
+          'id_vacante', 'id_empresa', 'nombre_empresa', 'titulo',
+          'descripcion', 'requisitos', 'ubicacion', 'modalidad', 'estado', 'fecha_publicacion'
+        ])
+        && isValidId(data.id_vacante)
+        && isValidId(data.id_empresa)
+        && data.nombre_empresa is string && data.nombre_empresa.size() >= 2 && data.nombre_empresa.size() <= 150
+        && data.titulo is string && data.titulo.size() >= 3 && data.titulo.size() <= 150
+        && data.descripcion is string && data.descripcion.size() >= 10 && data.descripcion.size() <= 3000
+        && data.requisitos is string && data.requisitos.size() >= 5 && data.requisitos.size() <= 2000
+        && data.ubicacion is string && data.ubicacion.size() >= 2 && data.ubicacion.size() <= 120
+        && data.modalidad in ['Presencial', 'Remoto', 'Híbrido']
+        && data.estado in ['Abierta', 'Cerrada']
+        && data.fecha_publicacion is timestamp;
+    }
+
+    function isValidPostulacion(data) {
+      return data.keys().hasAll([
+          'id_postulacion', 'id_estudiante', 'id_vacante', 'id_empresa',
+          'nombre_estudiante', 'programa_estudiante', 'semestre_estudiante', 'correo_estudiante',
+          'titulo_vacante', 'nombre_empresa', 'ubicacion_vacante', 'modalidad_vacante',
+          'fecha_postulacion', 'estado'
+        ])
+        && data.keys().hasOnly([
+          'id_postulacion', 'id_estudiante', 'id_vacante', 'id_empresa',
+          'nombre_estudiante', 'programa_estudiante', 'semestre_estudiante', 'correo_estudiante',
+          'titulo_vacante', 'nombre_empresa', 'ubicacion_vacante', 'modalidad_vacante',
+          'fecha_postulacion', 'estado'
+        ])
+        && isValidCompositeId(data.id_postulacion)
+        && isValidId(data.id_estudiante)
+        && isValidId(data.id_vacante)
+        && isValidId(data.id_empresa)
+        && data.nombre_estudiante is string && data.nombre_estudiante.size() >= 2 && data.nombre_estudiante.size() <= 120
+        && data.programa_estudiante is string && data.programa_estudiante.size() >= 2 && data.programa_estudiante.size() <= 120
+        && data.semestre_estudiante is int && data.semestre_estudiante >= 1 && data.semestre_estudiante <= 12
+        && data.correo_estudiante is string && data.correo_estudiante.size() >= 5 && data.correo_estudiante.size() <= 160
+        && data.titulo_vacante is string && data.titulo_vacante.size() >= 3 && data.titulo_vacante.size() <= 150
+        && data.nombre_empresa is string && data.nombre_empresa.size() >= 2 && data.nombre_empresa.size() <= 150
+        && data.ubicacion_vacante is string && data.ubicacion_vacante.size() >= 2 && data.ubicacion_vacante.size() <= 120
+        && data.modalidad_vacante in ['Presencial', 'Remoto', 'Híbrido']
+        && data.fecha_postulacion is timestamp
+        && data.estado in ['Pendiente', 'En revisión', 'Aprobada', 'Rechazada'];
+    }
+
+    function isValidInforme(data) {
+      return data.keys().hasAll([
+          'id_informe', 'id_postulacion', 'id_empresa', 'id_estudiante',
+          'nombre_estudiante', 'titulo_vacante', 'fecha_informe', 'fecha_registro',
+          'descripcion', 'observaciones', 'creado_por'
+        ])
+        && data.keys().hasOnly([
+          'id_informe', 'id_postulacion', 'id_empresa', 'id_estudiante',
+          'nombre_estudiante', 'titulo_vacante', 'fecha_informe', 'fecha_registro',
+          'descripcion', 'observaciones', 'creado_por'
+        ])
+        && isValidId(data.id_informe)
+        && isValidCompositeId(data.id_postulacion)
+        && isValidId(data.id_empresa)
+        && isValidId(data.id_estudiante)
+        && isValidId(data.creado_por)
+        && data.nombre_estudiante is string && data.nombre_estudiante.size() >= 2 && data.nombre_estudiante.size() <= 120
+        && data.titulo_vacante is string && data.titulo_vacante.size() >= 3 && data.titulo_vacante.size() <= 150
+        && data.fecha_informe is string && data.fecha_informe.size() == 10 && data.fecha_informe.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.fecha_registro == request.time
+        && data.descripcion is string && data.descripcion.size() >= 5 && data.descripcion.size() <= 3000
+        && data.observaciones is string && data.observaciones.size() <= 2000;
+    }
+
+    match /usuarios/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isSignedIn() && existing().uid == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUsuario(incoming())
+        && incoming().uid == request.auth.uid
+        && (
+          (incoming().rol == 'estudiante' && existsAfter(/databases/$(database)/documents/estudiantes/$(userId)))
+          || (incoming().rol == 'empresa' && existsAfter(/databases/$(database)/documents/empresas/$(userId)))
+        );
+      allow update, delete: if false;
+    }
+
+    match /estudiantes/{estudianteId} {
+      allow get: if isOwner(estudianteId) && isValidId(estudianteId);
+      allow list: if isSignedIn() && existing().uid_usuario == request.auth.uid;
+      allow create: if isOwner(estudianteId)
+        && isValidId(estudianteId)
+        && isValidEstudiante(incoming())
+        && incoming().id_estudiante == estudianteId
+        && incoming().uid_usuario == request.auth.uid
+        && getAfter(/databases/$(database)/documents/usuarios/$(estudianteId)).data.rol == 'estudiante';
+      allow update: if isOwner(estudianteId)
+        && isValidId(estudianteId)
+        && isValidEstudiante(incoming())
+        && incoming().id_estudiante == existing().id_estudiante
+        && incoming().uid_usuario == existing().uid_usuario
+        && incoming().correo == existing().correo
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nombre', 'programa', 'semestre']);
+      allow delete: if false;
+    }
+
+    match /empresas/{empresaId} {
+      allow get: if isOwner(empresaId) && isValidId(empresaId);
+      allow list: if isSignedIn() && existing().uid_usuario == request.auth.uid;
+      allow create: if isOwner(empresaId)
+        && isValidId(empresaId)
+        && isValidEmpresa(incoming())
+        && incoming().id_empresa == empresaId
+        && incoming().uid_usuario == request.auth.uid
+        && getAfter(/databases/$(database)/documents/usuarios/$(empresaId)).data.rol == 'empresa';
+      allow update: if isOwner(empresaId)
+        && isValidId(empresaId)
+        && isValidEmpresa(incoming())
+        && incoming().id_empresa == existing().id_empresa
+        && incoming().uid_usuario == existing().uid_usuario
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nombre', 'nit', 'correo_contacto', 'telefono']);
+      allow delete: if false;
+    }
+
+    match /vacantes/{vacanteId} {
+      allow get: if isSignedIn()
+        && isValidId(vacanteId)
+        && resource != null
+        && (existing().id_empresa == request.auth.uid || existing().estado == 'Abierta');
+      allow list: if isSignedIn()
+        && (existing().id_empresa == request.auth.uid || existing().estado == 'Abierta');
+      allow create: if isSignedIn()
+        && isValidId(vacanteId)
+        && isValidVacante(incoming())
+        && incoming().id_vacante == vacanteId
+        && incoming().id_empresa == request.auth.uid
+        && incoming().fecha_publicacion == request.time
+        && isCompany();
+      allow update: if isSignedIn()
+        && isValidId(vacanteId)
+        && isValidVacante(incoming())
+        && existing().id_empresa == request.auth.uid
+        && incoming().id_vacante == existing().id_vacante
+        && incoming().id_empresa == existing().id_empresa
+        && incoming().fecha_publicacion == existing().fecha_publicacion
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titulo', 'descripcion', 'requisitos', 'ubicacion', 'modalidad', 'estado', 'nombre_empresa'
+        ]);
+      allow delete: if false;
+    }
+
+    match /postulaciones/{postulacionId} {
+      allow get: if isSignedIn()
+        && isValidCompositeId(postulacionId)
+        && (
+          (resource == null && postulacionId.matches('^[a-zA-Z0-9_\\-]+__' + request.auth.uid + '$'))
+          || (resource != null && (existing().id_estudiante == request.auth.uid || existing().id_empresa == request.auth.uid))
+        );
+      allow list: if isSignedIn()
+        && (existing().id_estudiante == request.auth.uid || existing().id_empresa == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidCompositeId(postulacionId)
+        && isValidPostulacion(incoming())
+        && incoming().id_postulacion == postulacionId
+        && incoming().id_estudiante == request.auth.uid
+        && postulacionId == incoming().id_vacante + '__' + request.auth.uid
+        && incoming().fecha_postulacion == request.time
+        && incoming().estado == 'Pendiente'
+        && isStudent()
+        && exists(/databases/$(database)/documents/vacantes/$(incoming().id_vacante))
+        && get(/databases/$(database)/documents/vacantes/$(incoming().id_vacante)).data.estado == 'Abierta'
+        && get(/databases/$(database)/documents/vacantes/$(incoming().id_vacante)).data.id_empresa == incoming().id_empresa;
+      allow update: if isSignedIn()
+        && isValidCompositeId(postulacionId)
+        && isValidPostulacion(incoming())
+        && existing().id_empresa == request.auth.uid
+        && existing().estado in ['Pendiente', 'En revisión']
+        && incoming().id_postulacion == existing().id_postulacion
+        && incoming().id_estudiante == existing().id_estudiante
+        && incoming().id_vacante == existing().id_vacante
+        && incoming().id_empresa == existing().id_empresa
+        && incoming().fecha_postulacion == existing().fecha_postulacion
+        && incoming().diff(existing()).affectedKeys().hasOnly(['estado']);
+      allow delete: if false;
+    }
+
+    match /informes_practica/{informeId} {
+      allow get: if isSignedIn()
+        && isValidId(informeId)
+        && resource != null
+        && (existing().id_empresa == request.auth.uid || existing().id_estudiante == request.auth.uid);
+      allow list: if isSignedIn()
+        && (existing().id_empresa == request.auth.uid || existing().id_estudiante == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(informeId)
+        && isValidInforme(incoming())
+        && incoming().id_informe == informeId
+        && incoming().id_empresa == request.auth.uid
+        && incoming().creado_por == request.auth.uid
+        && isCompany()
+        && exists(/databases/$(database)/documents/postulaciones/$(incoming().id_postulacion))
+        && get(/databases/$(database)/documents/postulaciones/$(incoming().id_postulacion)).data.id_empresa == request.auth.uid
+        && get(/databases/$(database)/documents/postulaciones/$(incoming().id_postulacion)).data.id_estudiante == incoming().id_estudiante
+        && get(/databases/$(database)/documents/postulaciones/$(incoming().id_postulacion)).data.estado != 'Rechazada';
+      allow update, delete: if false;
+    }
+  }
+}

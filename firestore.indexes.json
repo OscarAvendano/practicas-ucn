@@ -1,0 +1,53 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "vacantes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "id_empresa", "order": "ASCENDING" },
+        { "fieldPath": "fecha_publicacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "vacantes",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "fecha_publicacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "postulaciones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "id_estudiante", "order": "ASCENDING" },
+        { "fieldPath": "fecha_postulacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "postulaciones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "id_empresa", "order": "ASCENDING" },
+        { "fieldPath": "fecha_postulacion", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "informes_practica",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "id_empresa", "order": "ASCENDING" },
+        { "fieldPath": "fecha_registro", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "informes_practica",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "id_estudiante", "order": "ASCENDING" },
+        { "fieldPath": "fecha_registro", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

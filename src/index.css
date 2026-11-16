@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ucn-purple: #3b1e6d;
+  --color-ucn-purple-dark: #2a1352;
+  --color-ucn-purple-soft: #f4f0fa;
+  --color-ucn-cyan: #0891b2;
+  --color-ucn-cyan-dark: #0e7490;
+  --color-ucn-cyan-soft: #ecfeff;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
